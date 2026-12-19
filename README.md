@@ -12,45 +12,60 @@
 
 ---
 
+## 💡 The idea
+
+A bank employee signs in and works on the accounts of the clients: opens an account, updates it, deposits, withdraws and transfers money between two clients. Every employee sees only the screens they have permission for, and the system keeps a record of every login and every transfer.
+
+I built it first in C++ with text files to practice object-oriented design. Then I moved the same idea to C#, with a real database and a REST API, to see how the same rules fit in a layered application.
+
+## 🔄 How a transfer works
+
+```mermaid
+flowchart LR
+    A[Employee signs in] --> B{Has the<br/>permission?}
+    B -->|no| C[Access denied]
+    B -->|yes| D[Choose the two accounts<br/>and the amount]
+    D --> E{Enough<br/>balance?}
+    E -->|no| F[Rejected]
+    E -->|yes| G[Balances updated]
+    G --> H[Saved in the<br/>transfer log]
+```
+
 ## 🖥️ Version 1 – C++ console app
 
 A menu-driven console application written with object-oriented C++.
 
-- 🔑 **Login** with an admin account and limited users
-- 🛡️ **Permissions** stored as bit flags, so each user only sees the screens they are allowed to use
-- 👥 **Clients**: add, update, delete, find and list clients
-- 💵 **Transactions**: deposit, withdraw, transfer between clients and view total balances
-- 🧾 **Logs**: login history and transfer log with date and time
-- 💱 **Currency exchange**: list currencies, update rates and convert amounts
-- 🗂️ **Storage**: simple text-file database
+- 🔑 **Login** with three attempts. On the first run there are no users, so the app asks you to create the first one.
+- 🛡️ **Permissions** stored as bit flags: one number holds all the permissions of the user.
+- 👥 **Clients**: add, update, delete, find and list.
+- 💵 **Transactions**: deposit, withdraw, transfer and total balances.
+- 🧾 **Logs**: login history and transfer log with the date and time.
+- 💱 **Currency exchange**: list currencies, update rates and convert amounts.
+- 🗂️ **Storage**: text files, one line for each record.
+
+Each screen and each entity has its own class, so every class has one job.
 
 ## 🌐 Version 2 – C# ASP.NET Core Web API
 
-The same features rebuilt as a REST API with separate layers.
+The same features as a REST API with separate layers.
 
-| Layer | Responsibility |
-|---|---|
-| `BankSystemAPILayer` | Controllers and endpoints |
-| `BusinessAccsesLayer` | Business rules |
-| `DataAcsessLayer` | SQL Server data access |
+```mermaid
+flowchart LR
+    A[BankSystemAPILayer<br/>Controllers] --> B[BusinessAccsesLayer<br/>Rules]
+    B --> C[DataAcsessLayer<br/>ADO.NET]
+    C --> D[(SQL Server)]
+```
 
-| Method | Endpoint |
+| Area | What it covers |
 |---|---|
-| `GET` | `/api/BankClient/GetAllClients` |
-| `GET` | `/api/BankClient/GetClient/{accountNumber}` |
-| `POST` | `/api/BankClient/AddClient` |
-| `PUT` | `/api/BankClient/UpdateClient` |
-| `DELETE` | `/api/BankClient/{accountNumber}` |
-| `POST` | `/api/BankClient/{accountNumber}/deposit` |
-| `POST` | `/api/BankClient/{accountNumber}/withdraw` |
-| `POST` | `/api/BankClient/transfer` |
-| `GET` | `/api/BankClient/GetAllTransfers` |
-| `GET` | `/api/BankClient/GetTotalBalances` |
+| `api/BankClient` | Clients, deposit, withdraw, transfer, transfer log and total balances |
+| `api/users` | Users and their permissions |
+| `api/FileRegisterHowLogin` | Login history |
 
 ## ▶️ How to run
 
 - **C++ version:** open `OOP-SmallProject.sln` in Visual Studio and press **F5**.
-- **C# version:** set the SQL Server connection string, open the solution and run `BankSystemAPILayer`.
+- **C# version:** create the `BANKDATABASE` database in SQL Server, set the connection string in the data layer, then run `BankSystemAPILayer`. Swagger opens at `/swagger`.
 
 ---
 

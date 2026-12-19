@@ -30,3 +30,9 @@ packages/
 # OS files
 Thumbs.db
 .DS_Store
+
+# Data files written by the console app
+Clients.txt
+Users.txt
+FileRegister.txt
+TransferLog.txt
